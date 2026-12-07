@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voidlight Prospector — a space exploration game</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #05070d; }
+  body { font-family: "Segoe UI", Verdana, sans-serif; color: #dfe8ff; }
+  #view { position: fixed; inset: 0; display: block; }
+  .hud { position: fixed; z-index: 5; pointer-events: none; text-shadow: 0 1px 2px #000; }
+  .panel { background: rgba(8, 14, 30, 0.72); border: 1px solid rgba(120, 170, 255, 0.35);
+           border-radius: 8px; padding: 8px 12px; }
+  #topbar { top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 22px;
+            align-items: baseline; white-space: nowrap; }
+  #topbar .title { font-weight: 700; letter-spacing: 2px; color: #ffd76a; }
+  #topbar .stat b { color: #fff; }
+  #topbar .stat span { color: #9db6e8; font-size: 12px; }
+  #vitals { top: 64px; left: 10px; width: 210px; }
+  #vitals .row { display: flex; justify-content: space-between; font-size: 13px; margin: 2px 0; }
+  .bar { height: 8px; border-radius: 4px; background: #16223c; overflow: hidden; margin: 3px 0 7px; }
+  .bar > div { height: 100%; border-radius: 4px; }
+  #fuelbar { background: #ffb02e; width: 100%; }
+  #hullbar { background: #4fd18b; width: 100%; }
+  #mapwrap { top: 64px; right: 10px; }
+  #mapwrap .cap { font-size: 11px; letter-spacing: 2px; color: #9db6e8; margin-bottom: 4px; }
+  #minimap { display: block; border-radius: 4px; background: #070c18; }
+  #log { left: 10px; bottom: 10px; width: 340px; max-height: 150px; overflow: hidden;
+         font-size: 13px; line-height: 1.45; }
+  #log .cap { font-size: 11px; letter-spacing: 2px; color: #9db6e8; margin-bottom: 3px; }
+  #log .entry { color: #cfe0ff; }
+  #log .entry.good { color: #8fe6b0; }
+  #log .entry.warn { color: #ffb066; }
+  #help { right: 10px; bottom: 10px; font-size: 12px; color: #9db6e8; text-align: right;
+          line-height: 1.5; }
+  #overlay { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center;
+             justify-content: center; background: rgba(3, 6, 14, 0.55); pointer-events: auto; }
+  #overlay.hidden { display: none; }
+  #card { max-width: 620px; padding: 28px 36px; text-align: center;
+          background: rgba(8, 14, 30, 0.92); border: 1px solid rgba(120, 170, 255, 0.45);
+          border-radius: 14px; }
+  #card h1 { margin: 0 0 4px; font-size: 34px; letter-spacing: 4px; color: #ffd76a; }
+  #card h2 { margin: 0 0 14px; font-size: 14px; font-weight: 400; letter-spacing: 3px;
+            color: #9db6e8; }
+  #card p { font-size: 15px; line-height: 1.6; color: #dfe8ff; margin: 8px 0; }
+  #card .big { font-size: 26px; font-weight: 700; color: #fff; }
+  #card button { margin-top: 16px; padding: 12px 34px; font-size: 17px; font-weight: 700;
+                 letter-spacing: 1px; color: #0a1226; background: #ffd76a; border: none;
+                 border-radius: 8px; cursor: pointer; }
+  #card button:hover { background: #ffe08a; }
+  #card .fine { font-size: 12px; color: #9db6e8; margin-top: 14px; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div class="hud panel" id="topbar">
+  <span class="title">VOIDLIGHT PROSPECTOR</span>
+  <span class="stat"><span>TIME</span> <b id="clock">12:00</b></span>
+  <span class="stat"><span>CREDITS</span> <b id="credits">0</b></span>
+  <span class="stat"><span>CARGO</span> <b id="cargo">0 / 120</b></span>
+  <span class="stat"><span>SURVEYED</span> <b id="surveyed">0 / 5</b></span>
+  <span class="stat"><span>OBJECTIVE</span> <b id="objective">Survey all planets, reach the Beacon</b></span>
+</div>
+
+<div class="hud panel" id="vitals">
+  <div class="row"><span>FUEL</span><b id="fueltext">100</b></div>
+  <div class="bar"><div id="fuelbar"></div></div>
+  <div class="row"><span>HULL</span><b id="hulltext">100</b></div>
+  <div class="bar"><div id="hullbar"></div></div>
+</div>
+
+<div class="hud panel" id="mapwrap">
+  <div class="cap">SYSTEM MAP</div>
+  <canvas id="minimap" width="220" height="150"></canvas>
+</div>
+
+<div class="hud panel" id="log">
+  <div class="cap">SHIP'S LOG</div>
+  <div id="loglines"></div>
+</div>
+
+<div class="hud" id="help">
+  W / ↑ thrust &nbsp;·&nbsp; A D / ← → steer &nbsp;·&nbsp; S brake<br>
+  E scan &nbsp;·&nbsp; SPACE mine &nbsp;·&nbsp; P pause &nbsp;·&nbsp; M mute
+</div>
+
+<div id="overlay">
+  <div id="card"></div>
+</div>
+
+<script src="src/config.js"></script>
+<script src="src/random.js"></script>
+<script src="src/world.js"></script>
+<script src="src/ship.js"></script>
+<script src="src/input.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/render.js"></script>
+<script src="src/game.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
