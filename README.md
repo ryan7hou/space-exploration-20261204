@@ -1,6 +1,10 @@
 # Voidlight Prospector — Make the best space exploration game
 
-Entry for the make.fun bounty "Make the best space exploration game"
+[![make.fun · best-space-exploration-game-20261204-1200](https://make.fun/badge/best-space-exploration-game-20261204-1200.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
+[![rank](https://make.fun/badge/best-space-exploration-game-20261204-1200/ryan7hou/space-exploration-20261204/rank.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
+[![reward](https://make.fun/badge/best-space-exploration-game-20261204-1200/ryan7hou/space-exploration-20261204/reward.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
+
+Entry for the make.fun bounty [“Make the best space exploration game”](https://make.fun/bounty/best-space-exploration-game-20261204-1200)
 ($175, 50 places; deadline 2026-12-07 20:00 CST).
 
 You fly the survey ship **Kestrel** through the unmapped Veridia system.
